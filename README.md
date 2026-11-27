@@ -10,10 +10,17 @@ Dibangun dengan Electron + ADB + scrcpy (Genymobile).
 - Tombol Back, Home, Recent, Power, Volume, Bangunkan, Enter
 - Kirim teks ke HP, screenshot (tersimpan di `Pictures\SHIO`), pasang APK
 - Hubungkan lewat Wi-Fi (`IP:port`), disconnect aman
+- **Go Wireless**: satu klik pindah dari kabel USB ke Wi-Fi
+- **Rekam layar** ke video MP4 (`Videos\SHIO`), codec H.264/H.265, pilihan orientasi layar
+- Nama kustom perangkat dan opsi tampilkan/sembunyikan nomor seri
+- Seret & lepas file ke jendela layar HP (fitur bawaan scrcpy: APK dipasang, file lain dikirim ke Download)
+- Tampilan bergaya gaming (sidebar, control deck, toggle neon) dan preset **Hemat / Seimbang / Gaming**
+- Setelan ala Vysor: judul jendela, aksi screenshot (file/clipboard), borderless, selalu di atas
+- Keyboard internasional, sembunyikan keyboard layar HP, teruskan gamepad
 - Pesan error berbahasa Indonesia
 
 ## Instalasi (pengguna)
-1. Buka halaman **Releases** repository ini, unduh `SHIO-Android-Controller-1.0.0-x64.exe`.
+1. Buka halaman **Releases** repository ini, unduh `SHIO-Android-Controller-1.1.0-x64.exe`.
 2. Jalankan file tersebut, ikuti langkah instalasi.
    - Windows mungkin menampilkan peringatan **SmartScreen** karena installer belum ditandatangani. Klik **More info → Run anyway**.
 3. Alternatif tanpa instalasi: unduh file `.zip`, ekstrak, jalankan `SHIO Android Controller.exe`.

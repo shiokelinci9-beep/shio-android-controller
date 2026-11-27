@@ -45,4 +45,41 @@ t('friendlyError', () => {
   assert.match(c.friendlyError('error: no devices/emulators found'), /tidak ditemukan/);
 });
 t('KEYCODES lengkap', () => ['home', 'back', 'recents', 'power', 'volup', 'voldown'].forEach((k) => assert.ok(c.KEYCODES[k])));
+t('settings baru: codec, orientasi, rekam', () => {
+  const d = c.normalizeSettings({});
+  assert.strictEqual(d.codec, 'h264'); assert.strictEqual(d.orientation, 'auto'); assert.strictEqual(d.record, false);
+  const x = c.normalizeSettings({ codec: 'vp9', orientation: '45' });
+  assert.strictEqual(x.codec, 'h264'); assert.strictEqual(x.orientation, 'auto');
+});
+t('buildScrcpyArgs: h265, orientasi, rekam', () => {
+  const a = c.buildScrcpyArgs('X1', { codec: 'h265', orientation: '90' }, 'C:\\v\\a.mp4');
+  assert.strictEqual(a[a.indexOf('--video-codec') + 1], 'h265');
+  assert.strictEqual(a[a.indexOf('--orientation') + 1], '90');
+  assert.strictEqual(a[a.indexOf('--record') + 1], 'C:\\v\\a.mp4');
+  const b = c.buildScrcpyArgs('X1', {});
+  assert.ok(!b.includes('--record') && !b.includes('--orientation') && !b.includes('--video-codec'));
+});
+t('aliases: bersihkan kunci/nama tidak valid', () => {
+  const a = c.normalizeAliases({ 'ABC123': '  HP Kantor ', 'x; rm': 'jahat', 'DEF456': '', 'GHI789': 'a'.repeat(90) });
+  assert.deepStrictEqual(Object.keys(a), ['ABC123', 'GHI789']);
+  assert.strictEqual(a.ABC123, 'HP Kantor'); assert.strictEqual(a.GHI789.length, 40);
+});
+t('parseWlanIp', () => {
+  assert.strictEqual(c.parseWlanIp('27: wlan0: <UP>\n    inet 192.168.1.23/24 brd 192.168.1.255 scope global wlan0'), '192.168.1.23');
+  assert.strictEqual(c.parseWlanIp('Device "wlan0" does not exist.'), null);
+});
+t('safeFileName', () => assert.strictEqual(c.safeFileName('192.168.1.5:5555'), '192.168.1.5_5555'));
+t('opsi gaming & keyboard', () => {
+  const a = c.buildScrcpyArgs('X1', { gamepad: true, borderless: true, powerOffOnClose: true, intlKeyboard: true, windowTitle: 'Game HP' });
+  ['--gamepad=uhid', '--window-borderless', '--power-off-on-close', '--prefer-text'].forEach((f) => assert.ok(a.includes(f), f));
+  assert.strictEqual(a[a.indexOf('--window-title') + 1], 'Game HP');
+  const b = c.buildScrcpyArgs('X1', { hideSoftKeyboard: true, intlKeyboard: true });
+  assert.ok(b.includes('--keyboard=uhid') && !b.includes('--prefer-text'));
+});
+t('judul jendela: alias dipakai, kontrol dibersihkan', () => {
+  const a = c.buildScrcpyArgs('ABC123', { aliases: { ABC123: 'POCO Ku' } });
+  assert.strictEqual(a[a.indexOf('--window-title') + 1], 'SHIO - POCO Ku');
+  assert.strictEqual(c.normalizeSettings({ windowTitle: 'a\nb' }).windowTitle, 'ab');
+  assert.strictEqual(c.normalizeSettings({ screenshotAction: 'x' }).screenshotAction, 'file');
+});
 console.log(`\n${n} tes lulus.`);

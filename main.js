@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile, spawn } = require('child_process');
@@ -23,7 +23,7 @@ function loadSettings() {
   catch { return core.normalizeSettings({}); }
 }
 function saveSettings(s) {
-  const n = core.normalizeSettings(s);
+  const n = core.normalizeSettings(Object.assign({}, loadSettings(), s)); // gabung: simpan sebagian pun aman
   fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
   fs.writeFileSync(settingsFile(), JSON.stringify(n, null, 2));
   return n;
@@ -63,7 +63,14 @@ async function poll() {
 function startMirror(serial) {
   if (!core.isValidSerialOrAddress(serial)) throw new Error('Serial perangkat tidak valid.');
   if (mirrors.has(serial)) throw new Error('Mirroring untuk perangkat ini sudah berjalan.');
-  const args = core.buildScrcpyArgs(serial, loadSettings());
+  const settings = loadSettings();
+  let recordPath = null;
+  if (settings.record) {
+    const dir = path.join(app.getPath('videos'), 'SHIO');
+    fs.mkdirSync(dir, { recursive: true });
+    recordPath = path.join(dir, `rekam-${core.safeFileName(serial)}-${new Date().toISOString().replace(/[:.]/g, '-')}.mp4`);
+  }
+  const args = core.buildScrcpyArgs(serial, settings, recordPath);
   const child = spawn(tool('scrcpy'), args, { env: Object.assign({}, process.env, { ADB: tool('adb') }), windowsHide: false });
   const entry = { child, stopping: false, tail: '' };
   mirrors.set(serial, entry);
@@ -80,9 +87,10 @@ function startMirror(serial) {
     const clean = entry.stopping || code === 0;
     send('mirror', { serial, running: false, error: clean ? null : core.friendlyError(entry.tail) });
     log(`Mirroring ${serial} berhenti (kode ${code}).`);
+    if (recordPath) log('Rekaman tersimpan: ' + recordPath);
   });
   send('mirror', { serial, running: true });
-  log(`Mirroring ${serial} dimulai.`);
+  log(`Mirroring ${serial} dimulai.` + (recordPath ? ' Merekam ke ' + recordPath : ''));
 }
 
 function stopMirror(serial) {
@@ -114,13 +122,22 @@ handle('device:text', async (s, text) => {
 });
 handle('device:screenshot', async (s) => {
   const buf = await runAdb(['-s', needSerial(s), 'exec-out', 'screencap', '-p'], { binary: true, timeout: 20000 });
-  const dir = path.join(app.getPath('pictures'), 'SHIO');
-  fs.mkdirSync(dir, { recursive: true });
-  const f = path.join(dir, `screenshot-${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
-  fs.writeFileSync(f, buf);
-  shell.showItemInFolder(f);
-  log('Screenshot disimpan: ' + f);
-  return f;
+  const act = loadSettings().screenshotAction;
+  const res = { file: null, clipboard: false };
+  if (act === 'file' || act === 'both') {
+    const dir = path.join(app.getPath('pictures'), 'SHIO');
+    fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, `screenshot-${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
+    fs.writeFileSync(f, buf);
+    res.file = f;
+    log('Screenshot disimpan: ' + f);
+  }
+  if (act === 'clipboard' || act === 'both') {
+    clipboard.writeImage(nativeImage.createFromBuffer(buf));
+    res.clipboard = true;
+    log('Screenshot disalin ke clipboard.');
+  }
+  return res;
 });
 handle('device:install', async (s) => {
   const r = await dialog.showOpenDialog(win, { title: 'Pilih file APK', filters: [{ name: 'APK', extensions: ['apk'] }], properties: ['openFile'] });
@@ -138,11 +155,25 @@ handle('wifi:connect', async (addr) => {
   return out.trim();
 });
 handle('wifi:disconnect', (addr) => runAdb(['disconnect', needSerial(addr)]));
+handle('wifi:go', async (s) => {
+  needSerial(s);
+  const ipOut = String(await runAdb(['-s', s, 'shell', 'ip', '-f', 'inet', 'addr', 'show', 'wlan0']));
+  const ip = core.parseWlanIp(ipOut);
+  if (!ip) throw new Error('HP belum terhubung ke Wi-Fi (alamat IP tidak ditemukan). Sambungkan HP ke Wi-Fi yang sama dengan PC.');
+  const addr = ip + ':5555';
+  await runAdb(['-s', s, 'tcpip', '5555']);
+  await new Promise((r) => setTimeout(r, 2000));
+  const out = String(await runAdb(['connect', addr], { timeout: 15000 }));
+  if (!/connected to/i.test(out) || /cannot|failed/i.test(out)) throw new Error(out);
+  log('Nirkabel aktif: ' + addr + '. Kabel USB boleh dicabut.');
+  return addr;
+});
 handle('settings:get', () => loadSettings());
+handle('settings:defaults', () => core.normalizeSettings({}));
 handle('settings:save', (s) => saveSettings(s));
 handle('app:info', async () => {
-  const get = async (cmd, args) => { try { return String(await runAdb.call(null, args)).split(/\r?\n/)[0]; } catch { return 'tidak tersedia'; } };
-  const adbV = await get('adb', ['version']);
+  let adbV = 'tidak tersedia';
+  try { adbV = String(await runAdb(['version'])).split(/\r?\n/)[0]; } catch { /* biarkan */ }
   let scrcpyV = 'tidak tersedia';
   try {
     scrcpyV = await new Promise((res, rej) => execFile(tool('scrcpy'), ['--version'], { timeout: 8000, windowsHide: true }, (e, o) => e ? rej(e) : res(String(o).split(/\r?\n/)[0])));
@@ -150,6 +181,7 @@ handle('app:info', async () => {
   return { adb: adbV, scrcpy: scrcpyV, version: app.getVersion(), binDir: binDir() };
 });
 handle('app:openScreenshots', () => shell.openPath(path.join(app.getPath('pictures'), 'SHIO')));
+handle('app:openRecordings', () => { const d = path.join(app.getPath('videos'), 'SHIO'); fs.mkdirSync(d, { recursive: true }); return shell.openPath(d); });
 
 function createWindow() {
   win = new BrowserWindow({
@@ -167,7 +199,11 @@ function createWindow() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(async () => {
+    // Nyalakan server ADB dulu agar polling pertama tidak gagal ("daemon not running").
+    try { await runAdb(['start-server'], { timeout: 20000 }); } catch { /* ditangani poll() */ }
+    createWindow();
+  });
   app.on('before-quit', stopAll);
   app.on('window-all-closed', () => app.quit());
 }

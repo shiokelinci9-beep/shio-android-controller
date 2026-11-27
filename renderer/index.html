@@ -7,86 +7,151 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <div class="brand"><span class="logo">S</span><div><h1>SHIO Android Controller</h1><p>Kendalikan HP Android dari PC</p></div></div>
-  <nav>
-    <button class="tab active" data-tab="devices">Perangkat</button>
-    <button class="tab" data-tab="settings">Pengaturan</button>
-    <button class="tab" data-tab="log">Log &amp; Info</button>
-  </nav>
-</header>
+<div class="app">
+  <aside class="side">
+    <div class="logo">S</div>
+    <nav>
+      <button class="tab active" data-tab="devices"><span class="ic">📱</span><span>Perangkat</span></button>
+      <button class="tab" data-tab="settings"><span class="ic">⚙️</span><span>Setelan</span></button>
+      <button class="tab" data-tab="log"><span class="ic">📜</span><span>Log</span></button>
+    </nav>
+    <div class="ver" id="verTag">v1.1</div>
+  </aside>
 
-<main>
-  <section id="tab-devices" class="panel active">
+  <div class="content">
+    <header>
+      <div><h1>SHIO <em>CONTROLLER</em></h1><p>Kendalikan HP Android dari PC</p></div>
+      <div class="status"><span id="led" class="led"></span><span id="statusText">Mencari perangkat…</span></div>
+    </header>
     <div id="banner" class="banner hidden"></div>
-    <div class="grid">
-      <div class="card">
-        <h2>Perangkat terhubung</h2>
-        <div id="deviceList" class="devices"></div>
-        <div id="emptyHint" class="hint">
-          Belum ada perangkat. Colok HP dengan kabel USB, aktifkan <b>USB debugging</b>, lalu tekan <b>Izinkan</b> di layar HP.
-        </div>
-        <div class="row wifi">
-          <input id="wifiAddr" placeholder="Wi-Fi: 192.168.1.10:5555" spellcheck="false">
-          <button id="wifiConnect" class="ghost">Hubungkan</button>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2>Kontrol <span id="selLabel" class="muted">— pilih perangkat</span></h2>
-        <div class="keys">
-          <button data-key="back">◀ Back</button>
-          <button data-key="home">● Home</button>
-          <button data-key="recents">▣ Recent</button>
-          <button data-key="power">⏻ Power</button>
-          <button data-key="volup">Vol +</button>
-          <button data-key="voldown">Vol −</button>
-          <button data-key="wake">Bangunkan</button>
-          <button data-key="enter">Enter</button>
-        </div>
-        <div class="row">
-          <input id="textInput" placeholder="Ketik teks untuk dikirim ke HP (huruf latin/angka)" spellcheck="false">
-          <button id="sendText" class="ghost">Kirim</button>
-        </div>
-        <div class="row">
-          <button id="btnShot" class="ghost">📷 Screenshot</button>
-          <button id="btnApk" class="ghost">📦 Pasang APK</button>
-          <button id="btnShots" class="ghost">📁 Folder screenshot</button>
-        </div>
-        <p class="hint small">Mouse &amp; keyboard: setelah mirroring dimulai, klik/ketik langsung di jendela layar HP yang muncul.</p>
-      </div>
-    </div>
-  </section>
+    <main>
+      <section id="tab-devices" class="panel active">
+        <div class="grid">
+          <div class="card">
+            <h2>Perangkat</h2>
+            <div id="deviceList" class="devices"></div>
+            <div id="emptyHint" class="hint">Belum ada perangkat. Colok HP dengan kabel data, aktifkan <b>USB debugging</b>, lalu tekan <b>Izinkan</b> di layar HP.</div>
+            <div class="row wifi">
+              <input id="wifiAddr" placeholder="Wi-Fi: 192.168.1.10:5555" spellcheck="false">
+              <button id="wifiConnect" class="ghost">Hubungkan</button>
+            </div>
+          </div>
 
-  <section id="tab-settings" class="panel">
-    <div class="card">
-      <h2>Pengaturan mirroring</h2>
-      <div class="form">
-        <label>Resolusi maksimum (px, 0 = asli)<input type="number" id="s_maxSize" min="0" max="4096"></label>
-        <label>Bitrate video (Mbps)<input type="number" id="s_bitrate" min="1" max="64"></label>
-        <label>FPS maksimum<input type="number" id="s_maxFps" min="10" max="120"></label>
-        <label class="chk"><input type="checkbox" id="s_control"> Aktifkan kontrol mouse &amp; keyboard</label>
-        <label class="chk"><input type="checkbox" id="s_audio"> Teruskan audio (Android 11+)</label>
-        <label class="chk"><input type="checkbox" id="s_stayAwake"> Jaga layar HP tetap menyala (saat USB)</label>
-        <label class="chk"><input type="checkbox" id="s_turnScreenOff"> Matikan layar HP saat mirroring</label>
-        <label class="chk"><input type="checkbox" id="s_alwaysOnTop"> Jendela selalu di atas</label>
-        <label class="chk"><input type="checkbox" id="s_showTouches"> Tampilkan sentuhan di HP</label>
-        <label class="chk"><input type="checkbox" id="s_fullscreen"> Mulai dalam layar penuh</label>
-      </div>
-      <div class="row"><button id="saveSettings" class="primary">Simpan pengaturan</button><span id="saveMsg" class="muted"></span></div>
-      <p class="hint small">Pengaturan berlaku pada mirroring berikutnya.</p>
-    </div>
-  </section>
+          <div class="card">
+            <h2>Control deck <span id="selLabel" class="muted">— pilih perangkat</span></h2>
+            <div class="quick">
+              <button id="qShot" class="qbtn" title="Screenshot"><span>📷</span><small>Shot</small></button>
+              <button id="qRec" class="qbtn rec" title="Rekam layar saat mirroring berikutnya"><span>⏺</span><small>Rekam</small></button>
+              <button id="qAudio" class="qbtn" title="Audio HP ke PC"><span>🎧</span><small>Audio</small></button>
+              <button id="qSet" class="qbtn" title="Buka setelan"><span>⚙️</span><small>Setelan</small></button>
+            </div>
+            <div class="keys main">
+              <button data-key="back">◀ Back</button>
+              <button data-key="home">● Home</button>
+              <button data-key="recents">▣ Recent</button>
+            </div>
+            <div class="keys">
+              <button data-key="power">⏻ Power</button>
+              <button data-key="volup">Vol +</button>
+              <button data-key="voldown">Vol −</button>
+              <button data-key="wake">Bangunkan</button>
+            </div>
+            <div class="row">
+              <input id="textInput" placeholder="Ketik teks untuk dikirim ke HP (huruf latin/angka)" spellcheck="false">
+              <button id="sendText" class="ghost">Kirim</button>
+            </div>
+            <div class="row">
+              <button id="btnApk" class="ghost">📦 Pasang APK</button>
+              <button id="btnShots" class="ghost">📁 Screenshot</button>
+              <button id="btnRecs" class="ghost">🎬 Rekaman</button>
+            </div>
+            <p class="hint small">Setelah mirroring dimulai, klik/ketik langsung di jendela layar HP. Seret file ke jendela itu untuk memasang APK atau mengirim file.</p>
+          </div>
+        </div>
+      </section>
 
-  <section id="tab-log" class="panel">
-    <div class="card">
-      <h2>Info versi</h2>
-      <pre id="infoBox" class="info">Memuat…</pre>
-      <h2>Log aktivitas</h2>
-      <pre id="logBox" class="log"></pre>
-    </div>
-  </section>
-</main>
+      <section id="tab-settings" class="panel">
+        <div class="card presets">
+          <h2>Preset cepat</h2>
+          <div class="row">
+            <button class="ghost" data-preset="eco">🔋 Hemat</button>
+            <button class="ghost" data-preset="balanced">⚖️ Seimbang</button>
+            <button class="ghost gaming" data-preset="gaming">🎮 Gaming</button>
+            <span class="muted small">Mengisi resolusi, bitrate, dan FPS. Tekan Simpan untuk menerapkan.</span>
+          </div>
+        </div>
+
+        <details class="sec" open>
+          <summary>🪟 Jendela</summary>
+          <div class="body">
+            <label class="fld">Judul jendela<input id="s_windowTitle" placeholder="Kosong = &quot;SHIO - nama perangkat&quot;" maxlength="60" spellcheck="false"></label>
+            <label class="fld">Saat screenshot diambil
+              <select id="s_screenshotAction"><option value="file">Simpan ke file</option><option value="clipboard">Salin ke clipboard</option><option value="both">File + clipboard</option></select></label>
+            <label class="opt"><span><b>Jendela selalu di atas</b><small>Jendela layar HP tidak tertutup aplikasi lain.</small></span><span class="sw"><input type="checkbox" id="s_alwaysOnTop"><i></i></span></label>
+            <label class="opt"><span><b>Tanpa bingkai (borderless)</b><small>Sembunyikan bingkai dan judul jendela.</small></span><span class="sw"><input type="checkbox" id="s_borderless"><i></i></span></label>
+            <label class="opt"><span><b>Mulai dalam layar penuh</b><small>Jendela HP langsung memenuhi layar.</small></span><span class="sw"><input type="checkbox" id="s_fullscreen"><i></i></span></label>
+            <label class="opt"><span><b>Tampilkan nomor seri</b><small>Tampilkan serial di bawah nama perangkat.</small></span><span class="sw"><input type="checkbox" id="s_showSerial"><i></i></span></label>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary>🖼️ Gambar</summary>
+          <div class="body">
+            <div class="three">
+              <label class="fld">Resolusi maks (px, 0 = asli)<input type="number" id="s_maxSize" min="0" max="4096"></label>
+              <label class="fld">Bitrate (Mbps)<input type="number" id="s_bitrate" min="1" max="64"></label>
+              <label class="fld">FPS maksimum<input type="number" id="s_maxFps" min="10" max="120"></label>
+            </div>
+            <div class="three">
+              <label class="fld">Codec video<select id="s_codec"><option value="h264">H.264 (kompatibel)</option><option value="h265">H.265 (lebih hemat)</option></select></label>
+              <label class="fld">Orientasi layar<select id="s_orientation"><option value="auto">Otomatis</option><option value="0">Potret (0°)</option><option value="90">Lanskap (90°)</option><option value="180">Terbalik (180°)</option><option value="270">Lanskap (270°)</option></select></label>
+            </div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary>📱 Perangkat</summary>
+          <div class="body">
+            <label class="opt"><span><b>Kontrol mouse &amp; keyboard</b><small>Matikan untuk mode tonton saja.</small></span><span class="sw"><input type="checkbox" id="s_control"><i></i></span></label>
+            <label class="opt"><span><b>Teruskan audio</b><small>Suara HP ke speaker PC (Android 11+).</small></span><span class="sw"><input type="checkbox" id="s_audio"><i></i></span></label>
+            <label class="opt"><span><b>Rekam layar</b><small>Simpan MP4 ke Videos\SHIO tiap mirroring.</small></span><span class="sw"><input type="checkbox" id="s_record"><i></i></span></label>
+            <label class="opt"><span><b>Matikan layar HP saat mirroring</b><small>Hemat baterai dan privasi. Kontrol tetap jalan.</small></span><span class="sw"><input type="checkbox" id="s_turnScreenOff"><i></i></span></label>
+            <label class="opt"><span><b>Matikan layar HP saat selesai</b><small>Layar HP mati otomatis setelah mirroring ditutup.</small></span><span class="sw"><input type="checkbox" id="s_powerOffOnClose"><i></i></span></label>
+            <label class="opt"><span><b>Jaga layar HP tetap menyala</b><small>Hanya saat kabel USB tersambung.</small></span><span class="sw"><input type="checkbox" id="s_stayAwake"><i></i></span></label>
+            <label class="opt"><span><b>Tampilkan sentuhan di HP</b><small>Titik sentuhan terlihat, berguna untuk demo.</small></span><span class="sw"><input type="checkbox" id="s_showTouches"><i></i></span></label>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary>⌨️ Input &amp; gaming</summary>
+          <div class="body">
+            <label class="opt"><span><b>Keyboard internasional</b><small>Karakter non-Inggris dikirim sebagai teks. Jangan dipakai untuk game.</small></span><span class="sw"><input type="checkbox" id="s_intlKeyboard"><i></i></span></label>
+            <label class="opt"><span><b>Sembunyikan keyboard layar HP</b><small>Keyboard PC dianggap keyboard fisik (Android 9+).</small></span><span class="sw"><input type="checkbox" id="s_hideSoftKeyboard"><i></i></span></label>
+            <label class="opt"><span><b>Teruskan gamepad</b><small>Gamepad di PC terbaca sebagai gamepad di HP (Android 9+).</small></span><span class="sw"><input type="checkbox" id="s_gamepad"><i></i></span></label>
+          </div>
+        </details>
+
+        <div class="savebar">
+          <button id="resetSettings" class="ghost">DEFAULT</button>
+          <span id="saveMsg" class="muted"></span>
+          <button id="saveSettings" class="primary">SIMPAN</button>
+        </div>
+        <p class="hint small">Setelan berlaku pada mirroring berikutnya.</p>
+      </section>
+
+      <section id="tab-log" class="panel">
+        <div class="card">
+          <h2>Info versi</h2>
+          <pre id="infoBox" class="info">Memuat…</pre>
+          <h2>Log aktivitas</h2>
+          <pre id="logBox" class="log"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
 <script src="renderer.js"></script>
 </body>
 </html>
