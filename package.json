@@ -1,0 +1,39 @@
+{
+  "name": "shio-android-controller",
+  "productName": "SHIO Android Controller",
+  "version": "1.0.0",
+  "description": "Kendalikan HP Android dari PC Windows lewat USB (ADB + scrcpy)",
+  "main": "main.js",
+  "author": "SHIO",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/core.test.js",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.shio.androidcontroller",
+    "productName": "SHIO Android Controller",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "package.json"],
+    "extraResources": [{ "from": "bin", "to": "bin", "filter": ["**/*"] }],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
+      "artifactName": "SHIO-Android-Controller-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SHIO Android Controller"
+    }
+  }
+}

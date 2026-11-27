@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+<title>SHIO Android Controller</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">S</span><div><h1>SHIO Android Controller</h1><p>Kendalikan HP Android dari PC</p></div></div>
+  <nav>
+    <button class="tab active" data-tab="devices">Perangkat</button>
+    <button class="tab" data-tab="settings">Pengaturan</button>
+    <button class="tab" data-tab="log">Log &amp; Info</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-devices" class="panel active">
+    <div id="banner" class="banner hidden"></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Perangkat terhubung</h2>
+        <div id="deviceList" class="devices"></div>
+        <div id="emptyHint" class="hint">
+          Belum ada perangkat. Colok HP dengan kabel USB, aktifkan <b>USB debugging</b>, lalu tekan <b>Izinkan</b> di layar HP.
+        </div>
+        <div class="row wifi">
+          <input id="wifiAddr" placeholder="Wi-Fi: 192.168.1.10:5555" spellcheck="false">
+          <button id="wifiConnect" class="ghost">Hubungkan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Kontrol <span id="selLabel" class="muted">— pilih perangkat</span></h2>
+        <div class="keys">
+          <button data-key="back">◀ Back</button>
+          <button data-key="home">● Home</button>
+          <button data-key="recents">▣ Recent</button>
+          <button data-key="power">⏻ Power</button>
+          <button data-key="volup">Vol +</button>
+          <button data-key="voldown">Vol −</button>
+          <button data-key="wake">Bangunkan</button>
+          <button data-key="enter">Enter</button>
+        </div>
+        <div class="row">
+          <input id="textInput" placeholder="Ketik teks untuk dikirim ke HP (huruf latin/angka)" spellcheck="false">
+          <button id="sendText" class="ghost">Kirim</button>
+        </div>
+        <div class="row">
+          <button id="btnShot" class="ghost">📷 Screenshot</button>
+          <button id="btnApk" class="ghost">📦 Pasang APK</button>
+          <button id="btnShots" class="ghost">📁 Folder screenshot</button>
+        </div>
+        <p class="hint small">Mouse &amp; keyboard: setelah mirroring dimulai, klik/ketik langsung di jendela layar HP yang muncul.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <h2>Pengaturan mirroring</h2>
+      <div class="form">
+        <label>Resolusi maksimum (px, 0 = asli)<input type="number" id="s_maxSize" min="0" max="4096"></label>
+        <label>Bitrate video (Mbps)<input type="number" id="s_bitrate" min="1" max="64"></label>
+        <label>FPS maksimum<input type="number" id="s_maxFps" min="10" max="120"></label>
+        <label class="chk"><input type="checkbox" id="s_control"> Aktifkan kontrol mouse &amp; keyboard</label>
+        <label class="chk"><input type="checkbox" id="s_audio"> Teruskan audio (Android 11+)</label>
+        <label class="chk"><input type="checkbox" id="s_stayAwake"> Jaga layar HP tetap menyala (saat USB)</label>
+        <label class="chk"><input type="checkbox" id="s_turnScreenOff"> Matikan layar HP saat mirroring</label>
+        <label class="chk"><input type="checkbox" id="s_alwaysOnTop"> Jendela selalu di atas</label>
+        <label class="chk"><input type="checkbox" id="s_showTouches"> Tampilkan sentuhan di HP</label>
+        <label class="chk"><input type="checkbox" id="s_fullscreen"> Mulai dalam layar penuh</label>
+      </div>
+      <div class="row"><button id="saveSettings" class="primary">Simpan pengaturan</button><span id="saveMsg" class="muted"></span></div>
+      <p class="hint small">Pengaturan berlaku pada mirroring berikutnya.</p>
+    </div>
+  </section>
+
+  <section id="tab-log" class="panel">
+    <div class="card">
+      <h2>Info versi</h2>
+      <pre id="infoBox" class="info">Memuat…</pre>
+      <h2>Log aktivitas</h2>
+      <pre id="logBox" class="log"></pre>
+    </div>
+  </section>
+</main>
+<script src="renderer.js"></script>
+</body>
+</html>
