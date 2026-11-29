@@ -180,6 +180,8 @@ handle('app:info', async () => {
   } catch { /* biarkan */ }
   return { adb: adbV, scrcpy: scrcpyV, version: app.getVersion(), binDir: binDir() };
 });
+// Mode Cast: buka pengaturan "Memproyeksikan ke PC ini" Windows (Miracast, tanpa USB debugging, tanpa kontrol).
+handle('app:openCast', () => shell.openExternal('ms-settings:project'));
 handle('app:openScreenshots', () => shell.openPath(path.join(app.getPath('pictures'), 'SHIO')));
 handle('app:openRecordings', () => { const d = path.join(app.getPath('videos'), 'SHIO'); fs.mkdirSync(d, { recursive: true }); return shell.openPath(d); });
 

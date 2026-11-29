@@ -125,6 +125,7 @@ $('wifiConnect').addEventListener('click', async () => {
   const a = $('wifiAddr').value.trim(); if (!a) return;
   const r = await call(window.shio.wifiConnect(a)); if (r.ok) logLine(r.data);
 });
+$('btnCast').addEventListener('click', async () => { const r = await call(window.shio.openCast()); if (r.ok) toast('Aktifkan "Memproyeksikan ke PC ini", lalu Cast dari HP'); });
 $('qSet').addEventListener('click', () => showTab('settings'));
 async function quickToggle(key, label) {
   const on = key === 'audio' ? settings.audio === false : !settings[key];

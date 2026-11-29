@@ -17,6 +17,7 @@ Dibangun dengan Electron + ADB + scrcpy (Genymobile).
 - Tampilan bergaya gaming (sidebar, control deck, toggle neon) dan preset **Hemat / Seimbang / Gaming**
 - Setelan ala Vysor: judul jendela, aksi screenshot (file/clipboard), borderless, selalu di atas
 - Keyboard internasional, sembunyikan keyboard layar HP, teruskan gamepad
+- **Mode Cast**: pintasan ke "Memproyeksikan ke PC ini" Windows untuk menampilkan layar tanpa USB debugging (tanpa kontrol)
 - Pesan error berbahasa Indonesia
 
 ## Instalasi (pengguna)

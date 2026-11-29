@@ -18,15 +18,43 @@
   "build": {
     "appId": "com.shio.androidcontroller",
     "productName": "SHIO Android Controller",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "package.json"],
-    "extraResources": [{ "from": "bin", "to": "bin", "filter": ["**/*"] }],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "package.json",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "zip", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
-      "artifactName": "SHIO-Android-Controller-${version}-${arch}.${ext}"
+      "artifactName": "SHIO-Android-Controller-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,

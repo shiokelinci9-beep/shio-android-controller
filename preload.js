@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('shio', {
   getSettings: () => inv('settings:get'),
   saveSettings: (s) => inv('settings:save', s),
   info: () => inv('app:info'),
+  openCast: () => inv('app:openCast'),
   openScreenshots: () => inv('app:openScreenshots'),
   onDevices: (cb) => on('devices', cb),
   onDevicesError: (cb) => on('devices-error', cb),
